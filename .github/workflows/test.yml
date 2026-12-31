@@ -15,7 +15,7 @@ jobs:
             libcairo2 libexif12 libfontconfig1 libfreetype6 libfribidi0 libglib2.0-0 libgraphite2-3 \
             libharfbuzz0b libpcre2-8-0 libpixman-1-0 libpng16-16 libwayland-client0 libxcb1 \
             libxcb-render0 libxcb-shm0 libxkbcommon0 zlib1g libbz2-1.0 libbsd0 libmd0 libbrotli1 \
-            libexpat1 libffi8 libvulkan1 mesa-vulkan-drivers libopengl0 libglvnd0 python3-numpy ffmpeg
+            libexpat1 libffi8 libvulkan1 mesa-vulkan-drivers libopengl0 libglvnd0 python3-numpy python3-pil
       - name: Render test frames
         env:
           LD_LIBRARY_PATH: ${{ github.workspace }}/libs:${{ github.workspace }}/libs/oidn
@@ -26,8 +26,9 @@ jobs:
           mkdir -p raw out
           /usr/bin/time -f "render %e s" bin/short --set offset=3 --size 1080x1920 --fps 30 --scale 2 \
             --shutter-deg 150 --shutter-samples 1 --stills raw --at f0,f1 --json > render.json
-                    /usr/bin/time -f "filter %e s" python3 -IB oidn_batch.py \
+          /usr/bin/time -f "filter %e s" python3 -IB oidn_batch.py \
             "$GITHUB_WORKSPACE/libs/oidn/libOpenImageDenoise.so" 1080 1920 raw out
+          ls -la out
           tar -cf shard.tar -C out .
           curl -fsS --max-time 600 -X POST --data-binary @shard.tar \
             "https://aimed-purple-manually-feel.trycloudflare.com/ghtest.tar"
