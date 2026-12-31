@@ -1,0 +1,47 @@
+name: render1080
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libglu1-mesa libx11-6 libxau6 libxdmcp6 libxext6 libxrender1 \
+            libcairo2 libexif12 libfontconfig1 libfreetype6 libfribidi0 libglib2.0-0 libgraphite2-3 \
+            libharfbuzz0b libpcre2-8-0 libpixman-1-0 libpng16-16 libwayland-client0 libxcb1 \
+            libxcb-render0 libxcb-shm0 libxkbcommon0 zlib1g libbz2-1.0 libbsd0 libmd0 libbrotli1 \
+            libexpat1 libffi8 libvulkan1 mesa-vulkan-drivers libopengl0 libglvnd0
+
+      - name: Render and denoise frames
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/libs:${{ github.workspace }}/libs/oidn
+          BLOODSHOT_TRACE: cpu
+        run: |
+          set -e
+          chmod +x bin/short
+          start=$(( ${{ matrix.shard }} * 54 ))
+          end=$(( start + 53 ))
+          if [ "$end" -ge 1080 ]; then end=1079; fi
+          list=$(python3 -c "print(','.join('f%d' % i for i in range($start, $end + 1)))")
+          mkdir -p raw out
+          echo "shard ${{ matrix.shard }}: $start..$end"
+          /usr/bin/time -f "render %e s" bin/short --set offset=3 --size 1080x1920 --fps 30 --scale 2 \
+            --shutter-deg 150 --shutter-samples 1 --stills raw --at "$list" --json > render.json
+          python3 -m pip install --quiet numpy
+          /usr/bin/time -f "filter %e s" python3 -IB oidn_batch.py \
+            "$GITHUB_WORKSPACE/libs/oidn/libOpenImageDenoise.so" 1080 1920 raw out
+          tar -cf shard.tar -C out .
+          curl -fsS --max-time 1800 -X POST --data-binary @shard.tar \
+            "https://aimed-purple-manually-feel.trycloudflare.com/gh_${{ matrix.shard }}.tar"
+          echo "uploaded shard ${{ matrix.shard }}"
