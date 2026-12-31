@@ -21,7 +21,7 @@ jobs:
             libcairo2 libexif12 libfontconfig1 libfreetype6 libfribidi0 libglib2.0-0 libgraphite2-3 \
             libharfbuzz0b libpcre2-8-0 libpixman-1-0 libpng16-16 libwayland-client0 libxcb1 \
             libxcb-render0 libxcb-shm0 libxkbcommon0 zlib1g libbz2-1.0 libbsd0 libmd0 libbrotli1 \
-            libexpat1 libffi8 libvulkan1 mesa-vulkan-drivers libopengl0 libglvnd0
+            libexpat1 libffi8 libvulkan1 mesa-vulkan-drivers libopengl0 libglvnd0 python3-numpy
 
       - name: Render and denoise frames
         env:
@@ -38,8 +38,7 @@ jobs:
           echo "shard ${{ matrix.shard }}: $start..$end"
           /usr/bin/time -f "render %e s" bin/short --set offset=3 --size 1080x1920 --fps 30 --scale 2 \
             --shutter-deg 150 --shutter-samples 1 --stills raw --at "$list" --json > render.json
-          python3 -m pip install --quiet numpy
-          /usr/bin/time -f "filter %e s" python3 -IB oidn_batch.py \
+                    /usr/bin/time -f "filter %e s" python3 -IB oidn_batch.py \
             "$GITHUB_WORKSPACE/libs/oidn/libOpenImageDenoise.so" 1080 1920 raw out
           tar -cf shard.tar -C out .
           curl -fsS --max-time 1800 -X POST --data-binary @shard.tar \
