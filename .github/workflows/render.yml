@@ -21,7 +21,7 @@ jobs:
             libcairo2 libexif12 libfontconfig1 libfreetype6 libfribidi0 libglib2.0-0 libgraphite2-3 \
             libharfbuzz0b libpcre2-8-0 libpixman-1-0 libpng16-16 libwayland-client0 libxcb1 \
             libxcb-render0 libxcb-shm0 libxkbcommon0 zlib1g libbz2-1.0 libbsd0 libmd0 libbrotli1 \
-            libexpat1 libffi8 libvulkan1 mesa-vulkan-drivers libopengl0 libglvnd0 python3-numpy
+            libexpat1 libffi8 libvulkan1 mesa-vulkan-drivers libopengl0 libglvnd0 python3-numpy ffmpeg
 
       - name: Render and denoise frames
         env:
