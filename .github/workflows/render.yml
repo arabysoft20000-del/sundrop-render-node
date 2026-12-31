@@ -41,7 +41,11 @@ jobs:
           /usr/bin/time -f "filter %e s" python3 -IB oidn_batch.py \
             "$GITHUB_WORKSPACE/libs/oidn/libOpenImageDenoise.so" 1080 1920 raw out
           ls out | wc -l
-          tar -cf shard.tar -C out .
-          curl -fsS --max-time 1800 -X POST --data-binary @shard.tar \
-            "https://aimed-purple-manually-feel.trycloudflare.com/gh_${{ matrix.shard }}.tar"
-          echo "uploaded shard ${{ matrix.shard }}"
+          echo "shard done"
+
+      - name: Upload shard frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.shard }}
+          path: out/*.png
+          retention-days: 3
